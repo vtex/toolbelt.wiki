@@ -7,6 +7,39 @@ import { SomeGraphQLType, SomeReactComponentType } from 'vtex.some-app'
 
 This way there's no need to duplicate the definitions between graphql apps and consumer apps. Also within the same app there's no need to create typescript definitions for the graphql schema files.
 
+### Non-nullable fields on GraphQL Schemas
+
+The typescript definitions generated for the graphql schema respects the exclamation mark(!) symbol, so the following schema:
+```graphql
+type Character {
+  name: String!
+}
+```
+Will be translated to:
+```typescript
+export type Character = {
+   __typename?: 'Character',
+  name: Scalars['String'],
+};
+```
+Whereas:
+```graphql
+type Character {
+  name: String!
+}
+```
+Will become:
+
+```typescript
+export type Maybe<T> = T | null;
+export type Character = {
+   __typename?: 'Character',
+  name?: Maybe<Scalars['String']>,
+};
+```
+Because of this when the field is nullable on your graphql schema and you use its type on typescript you'll have to add a null check.
+
+
 ## Some technicalities
 
 - The definitions package for an app is built on `builder-hub` whenever the app is linked, relinked or published. The package built is available through one of the urls:
@@ -63,6 +96,11 @@ Error on ${builder} package.json: App vendor.appname@version on ${builder} packa
 
 ```
 Error on ${builder} package.json: App vendor.appname@version is not linked anymore, but types for it on ${builder} package.json specify a linked app
+```
+
+Some types, like `Upload`, are types injected by the framework, so they can't be defined on your schema. If you do so the following error will be thrown:
+```
+Error generating GraphQL types: ${TypeName} is already defined by the framework. Please remove its definition.
 ```
 
 ## Technical Overview
