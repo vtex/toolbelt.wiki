@@ -39,17 +39,18 @@ Only then the new types will be available for use. Unfortunately (for now) every
 
 ### Possible errors
 
-A new error added forbids intersection between the definitions generated for react and graphql: 
+A new error added forbids intersection between the definitions generated for react and graphql, you'll have to rename these types on your graphql schemas or rename your react component _filename_: 
 ```
 Types generated for react and graphql intersects. Change the component filename or the graphql type name for these elements: Type1, Type2, ...
 ```
 
 
-New errors on `builder-hub` were added to avoid common mistakes on definitions packages urls on `package.json`:
+New errors on `builder-hub` were added to avoid common mistakes on definitions packages urls on `package.json`, running `vtex setup` should fix them:
 ```
 Error on ${builder} package.json: Types for vendor.appname@version specify a linked app, but this is unallowed on publish
 ```
 
+The following error occurs when your current workspace/account differs from the workspace/account defined on the types url at `${builder}` package.json: 
 ```
 Error on ${builder} package.json: Inconsistent app context for vendor.appname@version types:
 Expected workspace1 for workspace but received another-workspace
